@@ -1,0 +1,107 @@
+[
+  {
+    "moduleName": "Assemble a Desktop PC",
+    "questionText": "Charles Babbage dwara 1833 mein banaye gaye 'Analytical Engine' mein calculations (CPU ka kaam) karne wale hisse ko kya kaha jata tha?",
+    "options": [
+      "Reader",
+      "Mill",
+      "Store",
+      "Printer"
+    ],
+    "correctIndex": 1,
+    "explanation": {
+      "correct_logic": "Sahi Jawab (Mill): Analytical Engine mein 'Mill' wo hissa tha jo saari calculations karta tha, theek waise hi jaise aaj ke computers mein CPU (Central Processing Unit) kaam karta hai.",
+      "wrong_options_analysis": "1. Reader: Yeh hissa punched cards ke jariye data ko input karne ke kaam aata tha. 2. Store: Yeh information ko save karne ke liye tha (aaj ki Memory ki tarah). 3. Printer: Iska kaam calculations ka result (Output) bahar nikalna tha."
+    }
+  },
+  {
+    "moduleName": "Assemble a Desktop PC",
+    "questionText": "First Generation (1946-1954) ke computers mein main electronic component ke roop mein kiska istemal kiya gaya tha?",
+    "options": [
+      "Transistors",
+      "Microprocessors",
+      "Vacuum tubes",
+      "Integrated Circuits"
+    ],
+    "correctIndex": 2,
+    "explanation": {
+      "correct_logic": "Sahi Jawab (Vacuum tubes): First generation ke computers mein 'Electronic valves' ya 'Vacuum tubes' ka istemal hota tha. Ye bahut zyada jagah gherte the aur bahut power consume karte the.",
+      "wrong_options_analysis": "1. Transistors: Inka istemal Second Generation ke computers mein kiya gaya tha. 2. Microprocessors: Ye Fourth Generation (aaj ke computers) ki den hain. 3. Integrated Circuits: ICs ka istemal Third Generation mein shuru hua tha."
+    }
+  },
+  {
+    "moduleName": "Assemble a Desktop PC",
+    "questionText": "Duniya ka sabse pehla 'electronic computer' (ENIAC) 1946 mein kiske dwara banaya gaya tha?",
+    "options": [
+      "Charles Babbage",
+      "M.V. Wilkes",
+      "John Eckert aur John Mauchy",
+      "Alan Turing"
+    ],
+    "correctIndex": 2,
+    "explanation": {
+      "correct_logic": "Sahi Jawab (John Eckert aur John Mauchy): ENIAC (Electronic Numerical Integrator and Calculator) ko 1946 mein USA ki University of Pennsylvania mein in dono scientists ne milkar banaya tha. Isme 18,000 vacuum tubes lage the.",
+      "wrong_options_analysis": "1. Charles Babbage: Inhe 'Father of Computer' kaha jata hai, inhone Analytical Engine (1833) banaya tha. 2. M.V. Wilkes: Inhone 1949 mein EDSAC computer banaya tha. 3. Alan Turing: Inhe modern computer science ka janak mana jata hai, par ENIAC inhone nahi banaya."
+    }
+  },
+  {
+    "moduleName": "Assemble a Desktop PC",
+    "questionText": "IBM Automatic Sequence Controlled Calculator (ASCC) ko Harvard University dwara kya naam diya gaya tha, jo ki ek electro-mechanical computer tha?",
+    "options": [
+      "ENIAC",
+      "EDVAC",
+      "Mark I",
+      "EDSAC"
+    ],
+    "correctIndex": 2,
+    "explanation": {
+      "correct_logic": "Sahi Jawab (Mark I): Mark I (ASCC) pehla aisa electro-mechanical machine tha jisme long series of arithmetic aur logical operations successfully perform kiye gaye the.",
+      "wrong_options_analysis": "1. ENIAC: Yeh pehla fully 'electronic' computer tha (electro-mechanical nahi). 2. EDVAC: Yeh 1950 mein bana binary serial computer tha. 3. EDSAC: Yeh 1949 mein bana first stored-program computer tha."
+    }
+  },
+  {
+    "moduleName": "Assemble a Desktop PC",
+    "questionText": "Computer ke andar data aur instructions ko store karne ka concept (taaki operation fast ho sake) sabse pehle kis computer mein introduce kiya gaya tha?",
+    "options": [
+      "Mark I",
+      "ENIAC",
+      "EDVAC",
+      "Abacus"
+    ],
+    "correctIndex": 2,
+    "explanation": {
+      "correct_logic": "Sahi Jawab (EDVAC): EDVAC (Electronic Discrete Variable Automatic Computer) jo 1950 mein develop hua, usme sabse pehle data aur instructions ko system ke andar store karne ka concept laya gaya tha.",
+      "wrong_options_analysis": "1. Mark I: Yeh ek early electro-mechanical computer tha jisme advance storage nahi thi. 2. ENIAC: Yeh pehla electronic computer tha, par isme memory/storing concept EDVAC jaisa nahi tha. 3. Abacus: Yeh ancient counting tool tha (lakdi ka frame)."
+    }
+  },
+  {
+    "moduleName": "Assemble a Desktop PC",
+    "questionText": "'First stored-program computer' ka title kis computer ko diya jata hai, jise 1949 mein M.V. Wilkes dwara develop kiya gaya tha?",
+    "options": [
+      "EDSAC",
+      "EDVAC",
+      "ASCC",
+      "ENIAC"
+    ],
+    "correctIndex": 0,
+    "explanation": {
+      "correct_logic": "Sahi Jawab (EDSAC): EDSAC (Electronic Delay Storage Automatic Computer) jise Cambridge University mein 1949 mein banaya gaya tha, NIMI ke anusar officially yahi 'first stored-program computer' hai.",
+      "wrong_options_analysis": "1. EDVAC: Isme storage ka concept jarur aaya tha, par EDSAC ko pehla stored-program computer maana jata hai. 2. ASCC: Yeh Mark I ka dusra naam hai. 3. ENIAC: Yeh pehla electronic computer tha, stored-program nahi."
+    }
+  },
+  {
+    "moduleName": "Assemble a Desktop PC",
+    "questionText": "Technical definition ke anusar, computer ek electronic machine hai. Iske standard operation ka sahi kram (sequence) kya hai?",
+    "options": [
+      "Input -> Output -> Process",
+      "Process -> Input -> Output",
+      "Input -> Process -> Output",
+      "Output -> Process -> Input"
+    ],
+    "correctIndex": 2,
+    "explanation": {
+      "correct_logic": "Sahi Jawab (Input -> Process -> Output): Computer ka sabse basic sequence hai- data accept karna (Input), phir us par instructions ke anusar manipulation karna (Process), aur aakhir mein result dena (Output) jise future ke liye store kiya jata hai.",
+      "wrong_options_analysis": "1. Input->Output->Process: Process hamesha output se pehle hota hai, bina process ke result nahi milta. 2. Process->Input->Output: Bina input liye computer process nahi kar sakta. 3. Output->Process->Input: Yeh puri tarah ulta (reverse) kram hai jo galat hai."
+    }
+  }
+]

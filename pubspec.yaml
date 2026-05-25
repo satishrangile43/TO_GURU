@@ -1,0 +1,64 @@
+name: to_guru
+description: "A Flutter project for MP ITI TO Preparation."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # --- Offline Database (Isar) ---
+  isar: ^3.1.0+1
+  isar_flutter_libs: ^3.1.0+1
+  path_provider: ^2.1.5
+
+  # --- State Management & UI ---
+  provider: ^6.1.2
+  google_fonts: ^6.2.1
+  sqflite_common_ffi: ^2.3.7+1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.13
+  isar_generator: ^3.1.0+1
+
+  # --- App Launcher Icon Generator ---
+  flutter_launcher_icons: ^0.14.3
+
+flutter:
+  uses-material-design: true
+
+  # --- App Assets ---
+  assets:
+    - assets/data/
+    - assets/logo/
+
+# --- Launcher Icon Configuration ---
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/logo/guru_icon.png"
+
+  web:
+    generate: true
+    image_path: "assets/logo/guru_icon.png"
+    background_color: "#FFFFFF"
+    theme_color: "#0B1F3A"
+
+  windows:
+    generate: true
+    image_path: "assets/logo/guru_icon.png"
+    icon_size: 256
+
+  macos:
+    generate: true
+    image_path: "assets/logo/guru_icon.png"
