@@ -43,46 +43,76 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   // ORIGINAL SEPARATED DATA LISTS
   // ==========================================
   final List<String> nimiModules = [
-    "Assemble a Desktop PC", "Using Windows Operating System", "Computer Basics & Software Installation",
-    "DOS Command Line Interface", "Install Ubuntu Linux OS & Execute Basic Commands", "Using Word Processing Software",
-    "Format Documents", "Manage Tables and Lists", "Create and Manage References", "Manage Graphic Elements",
-    "Manage Document Collaboration", "Manage Mailings", "Spread Sheet Application, Manage Worksheets and Workbooks",
-    "Manage Data Cells and Ranges", "Manage Tables and Table Data", "Perform Operations using Formulas and Functions",
-    "Manage Charts", "Manage Pivot Tables", "Power Point Presentations", "Format Presentations",
-    "Manage Tables and Bulleted Text", "Manage Graphic Elements (PPT)", "Manage Audio & Video Elements",
-    "Manage Transitions and Animations", "Manage Collaboration", "Demonstrate on MySQL", "Demonstrate on Queries",
-    "Demonstrate on Functions", "Set-up & Configure a Computer Network", "Create Simple Static Web Pages using HTML Tags",
-    "JavaScript Embed JavaScript in HTML Pages", "Data Visualization or Analysis using Excel",
-    "Browse E-Commerce Sites to Identify Products & Services", "Protect Information, Computers and Networks",
-    "Cloud Computing", "Develop an application and perform the Application Development Life Cycle",
-    "Elective I - Programming in Python (Part 1)", "Elective I - Programming in Python (Part 2)",
-    "Elective I - Programming in Python (Part 3)", "Elective I - Programming in Python (Part 4)",
-    "Elective I - Programming in Python (Part 5)",
-  ];
-
-  final List<String> yctModules = [
-    "Computer Fundamentals (YCT)", "Input / Output Devices (YCT)", "Memory & Storage (YCT)", "Programming Concepts (YCT)",
-  ];
+  "STT",
+  "TP Module 1 - Safe Working Practices",
+  "TP Module 2 - Assemble a Desktop PC",
+  "TP Module 3 - Using Windows Operating System",
+  "TP Module 4 - Computer Basics & Software Installation",
+  "TP Module 5 - DOS Command Line Interface",
+  "TP Module 6 - Install Ubuntu Linux operating system and execute basic Linux commands",
+  "TP Module 7 - Using Word Processing Software",
+  "TP Module 8 - Format documents",
+  "TP Module 9 - Manage Tables and Lists",
+  "TP Module 10 - Create and Manage References",
+  "TP Module 11 - Manage Graphic Elements",
+  "TP Module 12 - Manage Document Collaboration",
+  "TP Module 13 - Manage Mailings",
+  "TP Module 14 - Spread Sheet Application, Manage Worksheets and Workbooks",
+  "TP Module 15 - Manage Data Cells and Ranges",
+  "TP Module 16 - Manage Tables and Table Data",
+  "TP Module 17 - Perform Operations using Formulas and Functions",
+  "TP Module 18 - Manage Charts",
+  "TP Module 19 - Manage Pivot Tables",
+  "TP Module 20 - Power Point Presentations",
+  "TP Module 21 - Format Presentations",
+  "TP Module 22 - Manage Tables and Bulleted Text",
+  "TP Module 23 - Manage Graphic Elements",
+  "TP Module 24 - Manage Audio & Video Elements",
+  "TP Module 25 - Manage Transitions and Animations",
+  "TP Module 26 - Manage Collaboration",
+  "TP Module 27 - Demonstrate on MySQL",
+  "TP Module 28 - Demonstrate on Queries",
+  "TP Module 29 - Demonstrate on Functions",
+  "TP Module 30 - Set-up & Configure a Computer Network",
+  "TP Module 31 - Create Simple Static Web Pages using HTML Tags",
+  "TP Module 32 - JavaScript Embed JavaScript in HTML Pages",
+  "TP Module 33 - Data Visualization or Analysis using Excel",
+  "TP Module 34 - Browse E-Commerce Sites to Identify Products & Services",
+  "TP Module 35 - Protect Information, Computers and Networks from Viruses, Spyware and other Malicious Code",
+  "TP Module 36 - Cloud Computing",
+  "TP Module 37 - Develop an application and perform the Application Development Life Cycle",
+  "TP Module 38 - Elective Module I - Programming in Python (Part 1)",
+  "TP Module 39 - Elective Module I - Programming in Python (Part 2)",
+  "TP Module 40 - Elective Module I - Programming in Python (Part 3)",
+  "TP Module 41 - Elective Module I - Programming in Python (Part 4)",
+  "TP Module 42 - Elective Module I - Programming in Python (Part 5)"
+];
 
   final List<String> copaSyllabusModules = [
-    "Introduction to Computer System",
-    "Introduction to Windows Operating System",
-    "Computer Basics & Software Installation",
-    "DOS Command Line Interface & Linux",
-    "Word Processing Software",
-    "Spread Sheet Application & Advance Excel",
-    "Image Editing & Presentations",
-    "Introduction to Open Office",
-    "Database Management Systems",
-    "Introduction to JavaScript & Java",
-    "Introduction to VBA, Features & Applications",
-    "Using Accounting Software (Tally)",
-    "E–Commerce Concepts",
-    "Communicating in a Connected World",
-    "Set-up & Configure a Computer Network",
-    "Cyber Security",
-    "Web Design Concepts",
-  ];
+  // --- Naye list ke 19 modules ---
+  "Introduction to Computer System",
+  "Computer Basics & Software Installation",
+  "Introduction to Windows Operating System",
+  "Word Processing Software",
+  "Internet Concepts",
+  "Communicating in a Connected World",
+  "Set-up & Configure a Computer Network",
+  "Spread Sheet Application & Advance Excel",
+  "Image Editing & Presentations",
+  "Database Management Systems",
+  "Web Design Concepts",
+  "Introduction to VBA, Features & Applications",
+  "Introduction to JavaScript & Java",
+  "Using Accounting Software (Tally)",
+  "Cyber Security",
+  "DOS Command Line Interface & Linux",
+  "E–Commerce Concepts",
+  "Introduction to Open Office",
+  "Computer Networking",
+  "Assemble a Desktop PC",
+  "DOS Command Line Interface",
+  "Cloud Computing",
+];
 
   final List<String> pyqPapers = [
     "MP ITI TO 2016 - Shift 1", "MP ITI TO 2016 - Shift 2", "MP ITI TO 2016 - Shift 3",
@@ -104,7 +134,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       // 1. Fetch Module Counts (Learn Tab)
       int total = 0;
       Map<String, int> counts = {};
-      List<String> allModules = [...nimiModules, ...yctModules, ...copaSyllabusModules, ...pyqPapers];
+      List<String> allModules = [...nimiModules, ...copaSyllabusModules, ...pyqPapers];
 
       for (String module in allModules) {
         final questions = await DatabaseHelper.getQuestionsByModule(module);
@@ -242,11 +272,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
   }
 
   // ==========================================
-  // TAB 0: LEARN DASHBOARD (3 TABS)
+  // TAB 0: LEARN DASHBOARD (2 TABS)
   // ==========================================
   Widget _buildLearnDashboard() {
     return DefaultTabController(
-      length: 3, 
+      length: 2, 
       child: Column(
         children: [
           _buildGlossyStatsHeader(),
@@ -256,7 +286,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
               physics: const BouncingScrollPhysics(),
               children: [
                 _buildModuleList(nimiModules, "NIMI"),
-                _buildModuleList(yctModules, "YCT"),
                 _buildModuleList(copaSyllabusModules, "COPA"), 
               ],
             ),
@@ -384,7 +413,6 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         unselectedLabelStyle: GoogleFonts.roboto(fontWeight: FontWeight.w700, fontSize: 13),
         tabs: const [
           Tab(text: "NIMI"),
-          Tab(text: "YCT"),
           Tab(text: "COPA"), 
         ],
       ),

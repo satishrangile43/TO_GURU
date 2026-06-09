@@ -29,18 +29,16 @@ class _QuizScreenState extends State<QuizScreen> {
   
   List<Question> _questionsList = [];
   bool _isLoading = true;
-  bool _isSavingResults = false; // Analytics save karte time loading screen ke liye
+  bool _isSavingResults = false; 
   
-  // State Flags
   bool _isExamFinished = false;
   bool _isReviewMode = false; 
 
   int _currentIndex = 0;
   
-  // --- REAL EXAM TRACKING LOGIC ---
-  late List<int?> _selectedAnswers; 
-  late List<QuestionStatus> _questionStatuses; 
-  late List<int> _timeSpentPerQuestion; 
+  List<int?> _selectedAnswers = []; 
+  List<QuestionStatus> _questionStatuses = []; 
+  List<int> _timeSpentPerQuestion = []; 
   
   Timer? _examTimer;
   Timer? _questionTimer;
@@ -49,12 +47,12 @@ class _QuizScreenState extends State<QuizScreen> {
   // ==========================================
   // GLOSSY LIGHT THEME PALETTE (High Contrast)
   // ==========================================
-  static const Color primaryBlue = Color(0xFF2563EB); // Deep Glossy Blue
-  static const Color accentBlue = Color(0xFF60A5FA); // Light Blue for gradients
+  static const Color primaryBlue = Color(0xFF2563EB); 
+  static const Color accentBlue = Color(0xFF60A5FA); 
   static const Color glossyGreen = Color(0xFF059669);
   static const Color glossyRed = Color(0xFFDC2626);
   static const Color glossyYellow = Color(0xFFD97706);
-  static const Color reviewPurple = Color(0xFF7C3AED); // Glossy Purple for Review
+  static const Color reviewPurple = Color(0xFF7C3AED); 
   static const Color notVisitedGrey = Color(0xFFCBD5E1); 
   static const Color textDark = Color(0xFF0F172A); 
   static const Color textLight = Color(0xFF475569); 
@@ -85,20 +83,20 @@ class _QuizScreenState extends State<QuizScreen> {
           _timeSpentPerQuestion = List.filled(_questionsList.length, 0);
           
           _questionStatuses[0] = QuestionStatus.unattempted;
-          
-          // Total Time: 1 minute per question
-          _totalTimeLeft = _questionsList.length * 60; 
+          _totalTimeLeft = _questionsList.length * 60; // 1 min per question
         }
         _isLoading = false;
       });
 
-      if (questions.isNotEmpty) {
+      if (_questionsList.isNotEmpty) {
         _startExamTimer();
         _startQuestionTimer();
       }
     } catch (e) {
       debugPrint("DB Load Error: $e");
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -106,11 +104,13 @@ class _QuizScreenState extends State<QuizScreen> {
   // EXAM TIMER LOGIC
   // ==========================================
   void _startExamTimer() {
+    _examTimer?.cancel();
     _examTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
       if (_totalTimeLeft > 0) {
         setState(() => _totalTimeLeft--);
       } else {
-        _submitAndSaveAnalytics(); // Time up par auto-submit aur save
+        _submitAndSaveAnalytics(); 
       }
     });
   }
@@ -118,38 +118,34 @@ class _QuizScreenState extends State<QuizScreen> {
   void _startQuestionTimer() {
     _questionTimer?.cancel();
     _questionTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || _timeSpentPerQuestion.isEmpty) return;
       _timeSpentPerQuestion[_currentIndex]++;
     });
   }
 
   // ==========================================
-  // REAL DATABASE ACTIONS (Bookmarks & Analytics)
+  // REAL DATABASE ACTIONS
   // ==========================================
-  
-  // Real-time Bookmark Toggle
   Future<void> _toggleBookmark() async {
+    if (_questionsList.isEmpty) return;
     HapticFeedback.selectionClick();
     final q = _questionsList[_currentIndex];
     
-    // UI update instantly for smooth experience
     setState(() {
       q.isBookmarked = !q.isBookmarked;
     });
     
-    // Save to database
     await DatabaseHelper.toggleBookmark(q.id);
   }
 
-  // Real-time Analytics Save
   Future<void> _submitAndSaveAnalytics() async {
     _examTimer?.cancel();
     _questionTimer?.cancel();
     
     setState(() {
-      _isSavingResults = true; // Show loading while saving to DB
+      _isSavingResults = true; 
     });
 
-    // Save attempts to DB for Analytics & Focus Areas
     for (int i = 0; i < _questionsList.length; i++) {
       if (_selectedAnswers[i] != null) {
         bool isCorrect = _selectedAnswers[i] == _questionsList[i].correctIndex;
@@ -229,11 +225,10 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _jumpToQuestion(int index) {
-    if (!_isReviewMode && _questionStatuses[_currentIndex] == QuestionStatus.notVisited) {
-      _questionStatuses[_currentIndex] = QuestionStatus.unattempted;
-    }
-    
     setState(() {
+      if (!_isReviewMode && _questionStatuses[_currentIndex] == QuestionStatus.notVisited) {
+        _questionStatuses[_currentIndex] = QuestionStatus.unattempted;
+      }
       _currentIndex = index;
       if (!_isReviewMode && _questionStatuses[_currentIndex] == QuestionStatus.notVisited) {
         _questionStatuses[_currentIndex] = QuestionStatus.unattempted;
@@ -259,7 +254,7 @@ class _QuizScreenState extends State<QuizScreen> {
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: glossyGreen.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: glossyGreen.withValues(alpha:0.1), borderRadius: BorderRadius.circular(12)),
               child: Row(
                 children: [
                   const Icon(Icons.check_circle_rounded, color: glossyGreen, size: 20),
@@ -271,7 +266,7 @@ class _QuizScreenState extends State<QuizScreen> {
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: glossyRed.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: glossyRed.withValues(alpha:0.1), borderRadius: BorderRadius.circular(12)),
               child: Row(
                 children: [
                   const Icon(Icons.cancel_rounded, color: glossyRed, size: 20),
@@ -291,7 +286,7 @@ class _QuizScreenState extends State<QuizScreen> {
             style: FilledButton.styleFrom(backgroundColor: primaryBlue, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
             onPressed: () {
               Navigator.pop(context);
-              _submitAndSaveAnalytics(); // 🚀 Ab yahan se Real Data save hoga
+              _submitAndSaveAnalytics(); 
             },
             child: const Text("Submit Now", style: TextStyle(fontWeight: FontWeight.bold)),
           ),
@@ -313,11 +308,11 @@ class _QuizScreenState extends State<QuizScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
-      backgroundColor: const Color(0xFFF1F5F9), // Soft icy blue background
+      backgroundColor: const Color(0xFFF1F5F9), 
       appBar: (_isExamFinished && !_isReviewMode) ? null : _buildGlossyAppBar(),
-      endDrawer: (_isExamFinished && !_isReviewMode) ? null : _buildQuestionPaletteDrawer(),
+      endDrawer: (_isExamFinished && !_isReviewMode) || _questionsList.isEmpty ? null : _buildQuestionPaletteDrawer(),
       body: _buildBody(),
-      bottomNavigationBar: (_isExamFinished && !_isReviewMode) ? null : _buildGlossyBottomNav(),
+      bottomNavigationBar: (_isExamFinished && !_isReviewMode) || _questionsList.isEmpty ? null : _buildGlossyBottomNav(),
     );
   }
 
@@ -350,14 +345,14 @@ class _QuizScreenState extends State<QuizScreen> {
         ],
       ),
       actions: [
-        if (!_isReviewMode) 
+        if (!_isReviewMode && _questionsList.isNotEmpty) 
           Container(
             margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
             padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
-              color: _totalTimeLeft < 300 ? glossyRed.withValues(alpha: 0.1) : primaryBlue.withValues(alpha: 0.1),
+              color: _totalTimeLeft < 300 ? glossyRed.withValues(alpha:0.1) : primaryBlue.withValues(alpha:0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _totalTimeLeft < 300 ? glossyRed.withValues(alpha: 0.3) : primaryBlue.withValues(alpha: 0.3)),
+              border: Border.all(color: _totalTimeLeft < 300 ? glossyRed.withValues(alpha:0.3) : primaryBlue.withValues(alpha:0.3)),
             ),
             child: Row(
               children: [
@@ -374,7 +369,6 @@ class _QuizScreenState extends State<QuizScreen> {
             ),
           ),
         
-        // 🚀 NAYA: REAL VAULT BOOKMARK ICON
         if (_questionsList.isNotEmpty)
           IconButton(
             icon: Icon(
@@ -384,10 +378,11 @@ class _QuizScreenState extends State<QuizScreen> {
             onPressed: _toggleBookmark,
           ),
           
-        IconButton(
-          icon: const Icon(Icons.grid_view_rounded, color: textLight),
-          onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
-        ),
+        if (_questionsList.isNotEmpty)
+          IconButton(
+            icon: const Icon(Icons.grid_view_rounded, color: textLight),
+            onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+          ),
       ],
     );
   }
@@ -406,7 +401,7 @@ class _QuizScreenState extends State<QuizScreen> {
         ),
       );
     }
-    if (_questionsList.isEmpty) return const Center(child: Text("No questions available."));
+    if (_questionsList.isEmpty) return const Center(child: Text("No questions available in this module."));
     
     if (_isExamFinished && !_isReviewMode) return _buildResultDashboard();
 
@@ -416,7 +411,7 @@ class _QuizScreenState extends State<QuizScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             color: Colors.white,
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10, offset: const Offset(0, 4))],
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha:0.03), blurRadius: 10, offset: const Offset(0, 4))],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -434,13 +429,13 @@ class _QuizScreenState extends State<QuizScreen> {
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(color: glossyGreen.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
+                      decoration: BoxDecoration(color: glossyGreen.withValues(alpha:0.1), borderRadius: BorderRadius.circular(6)),
                       child: Text("+1.0", style: GoogleFonts.roboto(color: glossyGreen, fontSize: 12, fontWeight: FontWeight.w900)),
                     ),
                     const SizedBox(width: 4),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(color: glossyRed.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
+                      decoration: BoxDecoration(color: glossyRed.withValues(alpha:0.1), borderRadius: BorderRadius.circular(6)),
                       child: Text("-0.25", style: GoogleFonts.roboto(color: glossyRed, fontSize: 12, fontWeight: FontWeight.w900)),
                     ),
                   ],
@@ -465,6 +460,7 @@ class _QuizScreenState extends State<QuizScreen> {
               ),
               
               const SizedBox(height: 16),
+              // NEW EXPLANATION WIDGET IS CALLED HERE
               if (_isReviewMode) _buildGlossyExplanation(),
             ],
           ),
@@ -474,7 +470,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Widget _buildGlossyOptionCard(int index, String optionText) {
-    bool isUserSelected = _selectedAnswers[_currentIndex] == index;
+    bool isUserSelected = _selectedAnswers.isNotEmpty && _selectedAnswers[_currentIndex] == index;
     bool isCorrectOption = index == _questionsList[_currentIndex].correctIndex;
     
     Color bgColor = Colors.white;
@@ -484,12 +480,12 @@ class _QuizScreenState extends State<QuizScreen> {
 
     if (_isReviewMode) {
       if (isCorrectOption) {
-        bgColor = glossyGreen.withValues(alpha: 0.05);
+        bgColor = glossyGreen.withValues(alpha:0.05);
         borderColor = glossyGreen;
         textColor = glossyGreen;
         trailingIcon = Icons.check_circle_rounded;
       } else if (isUserSelected) {
-        bgColor = glossyRed.withValues(alpha: 0.05);
+        bgColor = glossyRed.withValues(alpha:0.05);
         borderColor = glossyRed;
         textColor = glossyRed;
         trailingIcon = Icons.cancel_rounded;
@@ -498,7 +494,7 @@ class _QuizScreenState extends State<QuizScreen> {
       }
     } else {
       if (isUserSelected) {
-        bgColor = primaryBlue.withValues(alpha: 0.05);
+        bgColor = primaryBlue.withValues(alpha:0.05);
         borderColor = primaryBlue;
       }
     }
@@ -513,7 +509,7 @@ class _QuizScreenState extends State<QuizScreen> {
             color: bgColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: borderColor, width: isUserSelected || (_isReviewMode && isCorrectOption) ? 2 : 1),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 8, offset: const Offset(0, 4))],
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha:0.02), blurRadius: 8, offset: const Offset(0, 4))],
           ),
           child: Row(
             children: [
@@ -542,27 +538,33 @@ class _QuizScreenState extends State<QuizScreen> {
     );
   }
 
+  // ==========================================
+  // UPDATED GLOSSY EXPLANATION UI
+  // ==========================================
   Widget _buildGlossyExplanation() {
     final currentQ = _questionsList[_currentIndex];
-    final options = currentQ.options;
-    final correctOptionIndex = currentQ.correctIndex;
 
+    // Safe parsing logic naye JSON format ke liye
     Map<String, dynamic> deepExplanation = {};
     try {
       if (currentQ.explanationJson.isNotEmpty) {
         deepExplanation = jsonDecode(currentQ.explanationJson) as Map<String, dynamic>;
       }
     } catch (e) {
-      deepExplanation = {"correct_logic": "Explanation formatting error."};
+      deepExplanation = {
+        "correct_logic": "Explanation formatting error.",
+        "additional_info": ""
+      };
     }
 
-    bool hasWrongExplanations = options.any((opt) => options.indexOf(opt) != correctOptionIndex && deepExplanation.containsKey(opt));
+    String correctLogic = deepExplanation["correct_logic"] ?? "Explanation not available.";
+    String additionalInfo = deepExplanation["additional_info"] ?? "";
 
     return Container(
       decoration: BoxDecoration(
-        color: primaryBlue.withValues(alpha: 0.05),
+        color: primaryBlue.withValues(alpha:0.05),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: primaryBlue.withValues(alpha: 0.2), width: 2),
+        border: Border.all(color: primaryBlue.withValues(alpha:0.2), width: 2),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -573,7 +575,7 @@ class _QuizScreenState extends State<QuizScreen> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(color: primaryBlue.withValues(alpha: 0.1), shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: primaryBlue.withValues(alpha:0.1), shape: BoxShape.circle),
                   child: const Icon(Icons.lightbulb_outline_rounded, color: primaryBlue, size: 20),
                 ),
                 const SizedBox(width: 12),
@@ -581,31 +583,27 @@ class _QuizScreenState extends State<QuizScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            Text("Why it is correct:", style: GoogleFonts.roboto(fontWeight: FontWeight.w900, color: glossyGreen, fontSize: 14)),
-            const SizedBox(height: 4),
-            Text(deepExplanation["correct_logic"]?.toString() ?? "Explanation not available.", style: GoogleFonts.roboto(height: 1.5, fontSize: 15, color: textDark, fontWeight: FontWeight.w500)),
             
-            if (hasWrongExplanations) ...[
+            // Correct Logic Section
+            Text("Right Answer Logic:", style: GoogleFonts.roboto(fontWeight: FontWeight.w900, color: glossyGreen, fontSize: 14)),
+            const SizedBox(height: 4),
+            Text(correctLogic, style: GoogleFonts.roboto(height: 1.5, fontSize: 15, color: textDark, fontWeight: FontWeight.w500)),
+            
+            // Additional Info Section (Agar majood hai tabhi dikhega)
+            if (additionalInfo.isNotEmpty) ...[
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 16.0),
                 child: Divider(height: 1, color: Colors.black12),
               ),
-              Text("Why others are incorrect:", style: GoogleFonts.roboto(fontWeight: FontWeight.w900, color: glossyRed, fontSize: 14)),
+              Row(
+                children: [
+                  const Icon(Icons.info_outline_rounded, color: accentBlue, size: 18),
+                  const SizedBox(width: 6),
+                  Text("Extra Knowledge:", style: GoogleFonts.roboto(fontWeight: FontWeight.w900, color: accentBlue, fontSize: 14)),
+                ],
+              ),
               const SizedBox(height: 8),
-              ...options.where((opt) => options.indexOf(opt) != correctOptionIndex && deepExplanation.containsKey(opt)).map((opt) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12.0),
-                  child: RichText(
-                    text: TextSpan(
-                      style: GoogleFonts.roboto(color: textDark, height: 1.5, fontSize: 14),
-                      children: [
-                        TextSpan(text: "• $opt: \n", style: const TextStyle(fontWeight: FontWeight.w900)),
-                        TextSpan(text: deepExplanation[opt]?.toString() ?? "", style: TextStyle(color: textLight, fontWeight: FontWeight.w500)),
-                      ],
-                    ),
-                  ),
-                );
-              }),
+              Text(additionalInfo, style: GoogleFonts.roboto(color: textLight, height: 1.5, fontSize: 14, fontWeight: FontWeight.w500)),
             ],
           ],
         ),
@@ -621,7 +619,7 @@ class _QuizScreenState extends State<QuizScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 20, offset: const Offset(0, -10))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha:0.05), blurRadius: 20, offset: const Offset(0, -10))],
       ),
       child: SafeArea(
         child: _isReviewMode 
@@ -717,7 +715,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(gradient: const LinearGradient(colors: [primaryBlue, accentBlue]), shape: BoxShape.circle, boxShadow: [BoxShadow(color: primaryBlue.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))]),
+                    decoration: BoxDecoration(gradient: const LinearGradient(colors: [primaryBlue, accentBlue]), shape: BoxShape.circle, boxShadow: [BoxShadow(color: primaryBlue.withValues(alpha:0.3), blurRadius: 10, offset: const Offset(0, 4))]),
                     child: const Icon(Icons.person, color: Colors.white),
                   ),
                   const SizedBox(width: 16),
@@ -806,7 +804,7 @@ class _QuizScreenState extends State<QuizScreen> {
               color: color == notVisitedGrey ? Colors.white : color,
               border: Border.all(color: color == notVisitedGrey ? Colors.grey.shade400 : color, width: 2),
               borderRadius: BorderRadius.circular(6), 
-              boxShadow: color != notVisitedGrey ? [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 4, offset: const Offset(0, 2))] : [],
+              boxShadow: color != notVisitedGrey ? [BoxShadow(color: color.withValues(alpha:0.3), blurRadius: 4, offset: const Offset(0, 2))] : [],
             ),
             child: Center(
               child: Text(count.toString(), style: GoogleFonts.roboto(color: color == notVisitedGrey ? Colors.black : Colors.white, fontSize: 12, fontWeight: FontWeight.w900)),
@@ -833,6 +831,7 @@ class _QuizScreenState extends State<QuizScreen> {
         bgColor = glossyRed;
       }
     } else {
+      if (_questionStatuses.isEmpty) return const SizedBox.shrink();
       QuestionStatus status = _questionStatuses[index];
       switch (status) {
         case QuestionStatus.answered:
@@ -862,7 +861,7 @@ class _QuizScreenState extends State<QuizScreen> {
           color: bgColor,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: bgColor == Colors.white ? Colors.grey.shade400 : bgColor, width: 2),
-          boxShadow: bgColor != Colors.white ? [BoxShadow(color: bgColor.withValues(alpha: 0.3), blurRadius: 4, offset: const Offset(0, 2))] : [],
+          boxShadow: bgColor != Colors.white ? [BoxShadow(color: bgColor.withValues(alpha:0.3), blurRadius: 4, offset: const Offset(0, 2))] : [],
         ),
         child: Center(
           child: Text((index + 1).toString(), style: GoogleFonts.spaceGrotesk(color: textColor, fontWeight: FontWeight.w900, fontSize: 16)),
@@ -900,7 +899,7 @@ class _QuizScreenState extends State<QuizScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(gradient: const LinearGradient(colors: [glossyYellow, Color(0xFFFBBF24)]), shape: BoxShape.circle, boxShadow: [BoxShadow(color: glossyYellow.withValues(alpha: 0.4), blurRadius: 20, offset: const Offset(0, 10))]),
+              decoration: BoxDecoration(gradient: const LinearGradient(colors: [glossyYellow, Color(0xFFFBBF24)]), shape: BoxShape.circle, boxShadow: [BoxShadow(color: glossyYellow.withValues(alpha:0.4), blurRadius: 20, offset: const Offset(0, 10))]),
               child: const Icon(Icons.workspace_premium_rounded, size: 60, color: Colors.white), 
             ),
             const SizedBox(height: 24),
@@ -912,7 +911,7 @@ class _QuizScreenState extends State<QuizScreen> {
             
             Container(
               padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 20, offset: const Offset(0, 10))]),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha:0.05), blurRadius: 20, offset: const Offset(0, 10))]),
               child: Column(
                 children: [
                   Text("Total Score", style: GoogleFonts.roboto(fontSize: 16, fontWeight: FontWeight.w700, color: textLight)),
@@ -931,7 +930,7 @@ class _QuizScreenState extends State<QuizScreen> {
                   const SizedBox(height: 24),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(color: primaryBlue.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
+                    decoration: BoxDecoration(color: primaryBlue.withValues(alpha:0.1), borderRadius: BorderRadius.circular(10)),
                     child: Text("Accuracy: ${(accuracy * 100).toStringAsFixed(1)}%", style: GoogleFonts.roboto(fontWeight: FontWeight.w900, color: primaryBlue)),
                   ),
                 ],
@@ -963,7 +962,7 @@ class _QuizScreenState extends State<QuizScreen> {
                 minimumSize: const Size(double.infinity, 56),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
-              onPressed: () => Navigator.pop(context), // Wapas HomeScreen, data apne aap update hoga
+              onPressed: () => Navigator.pop(context), 
               icon: const Icon(Icons.home_rounded),
               label: const Text("Return to Home", style: TextStyle(fontWeight: FontWeight.w900)),
             ),

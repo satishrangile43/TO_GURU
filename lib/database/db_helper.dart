@@ -1,7 +1,8 @@
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'dart:io'; 
 import 'package:flutter/services.dart';
-import 'package:isar/isar.dart';
+import 'package:flutter/foundation.dart'; 
+import 'package:isar/isar.dart'; 
 import 'package:path_provider/path_provider.dart';
 import '../models/question.dart';
 
@@ -9,7 +10,7 @@ class DatabaseHelper {
   static late Isar isar;
 
   // ==========================================
-  // 1. DATABASE INITIALIZATION
+  // 1. DATABASE INITIALIZATION (Pro Smart Update System)
   // ==========================================
   static Future<void> initialize() async {
     final dir = await getApplicationDocumentsDirectory();
@@ -20,69 +21,84 @@ class DatabaseHelper {
       isar = await Isar.open(
         [QuestionSchema],
         directory: dir.path,
+        inspector: kDebugMode && !Platform.isWindows, 
       );
     }
     
-    // IMPORTANT FIX: Ab DB baar-bar clear nahi hoga, varna aapke bookmarks aur score gayab ho jayenge!
-    // Database tabhi JSON se load hoga jab wo poora khali ho (First Install)
-    final count = await isar.questions.count();
+    final dbCount = await isar.questions.count();
     
-    if (count == 0) {
-      debugPrint("Database khali hai. Setting up fresh 1588+ MCQs... ⏳");
-      
-      final List<String> jsonFiles = [
-        'assets/data/nimi_questions.json',
-        'assets/data/yct_questions.json',
-        'assets/data/iti_copa.json', 
-        'assets/data/pyqs-iti_to-2016_shift-1.json', 
-      ];
+    final List<String> jsonFiles = [
+      'assets/data/nimi_questions.json',
+      'assets/data/iti_copa.json', 
+      'assets/data/pyqs-iti_to-2016_shift-1.json', 
+    ];
 
-      for (var file in jsonFiles) {
-        await _loadQuestionsFromFile(file);
+    // Optimization: JSON data ek hi baar read aur parse karenge memory mein
+    List<dynamic> allJsonData = [];
+    for (var file in jsonFiles) {
+      try {
+        final String response = await rootBundle.loadString(file);
+        allJsonData.addAll(jsonDecode(response));
+      } catch (e) {
+        debugPrint("❌ File read error ($file): $e");
       }
-      debugPrint("Database initialization complete! 🚀");
-    } else {
-      debugPrint("Database already loaded with $count MCQs. JSON load skipped. ✅");
     }
-  }
+    
+    int totalJsonCount = allJsonData.length;
 
-  // ==========================================
-  // 2. GENERIC FILE LOADER
-  // ==========================================
-  static Future<void> _loadQuestionsFromFile(String path) async {
-    try {
-      final String response = await rootBundle.loadString(path);
-      final List<dynamic> data = jsonDecode(response);
-
-      List<Question> questionsToInsert = data.map((item) {
-        return Question()
-          ..moduleName = item['moduleName'] ?? "Unknown Module"
-          ..questionText = item['questionText'] ?? "No text"
-          ..options = List<String>.from(item['options'] ?? [])
-          ..correctIndex = item['correctIndex'] ?? 0
-          ..explanationJson = jsonEncode(item['explanation'] ?? {})
-          ..isBookmarked = false
-          ..timesAttempted = 0
-          ..timesCorrect = 0
-          ..timesIncorrect = 0;
-      }).toList();
+    // Agar data update hua hai (Count mismatch)
+    if (dbCount != totalJsonCount) { 
+      debugPrint("🔄 Data Change Detected! DB: $dbCount, JSON: $totalJsonCount. Updating DB securely...");
+      
+      // CRITICAL FIX: Purane user stats aur bookmarks ko bacha kar rakhna
+      final existingQuestions = await isar.questions.where().findAll();
+      Map<String, Question> userProgressMap = {};
+      for (var q in existingQuestions) {
+        // Hum questionText ko key maan kar data save kar rahe hain taaki update hone par progress na ude
+        userProgressMap[q.questionText] = q; 
+      }
 
       await isar.writeTxn(() async {
+        await isar.questions.clear(); // Purana data clear karein (taaki duplicates na bane)
+
+        List<Question> questionsToInsert = allJsonData.map((item) {
+          final String qText = item['questionText'] ?? "No text";
+          final Question? oldData = userProgressMap[qText]; // Purana progress dhoondo
+
+          // Naye Explanation format ko safely handle karna
+          final expData = item['explanation'] as Map<String, dynamic>? ?? {};
+          final safeExplanation = {
+            "correct_logic": expData['correct_logic'] ?? "Explanation not available.",
+            "additional_info": expData['additional_info'] ?? ""
+          };
+
+          return Question()
+            ..moduleName = item['moduleName'] ?? "Unknown Module"
+            ..questionText = qText
+            ..options = List<String>.from(item['options'] ?? [])
+            ..correctIndex = item['correctIndex'] ?? 0
+            ..explanationJson = jsonEncode(safeExplanation)
+            // Restore User Data (Agar purana question mila toh uski progress wapas daal do)
+            ..isBookmarked = oldData?.isBookmarked ?? false
+            ..timesAttempted = oldData?.timesAttempted ?? 0
+            ..timesCorrect = oldData?.timesCorrect ?? 0
+            ..timesIncorrect = oldData?.timesIncorrect ?? 0
+            ..lastAttemptDate = oldData?.lastAttemptDate;
+        }).toList();
+
         await isar.questions.putAll(questionsToInsert);
       });
-
-      debugPrint("Success: $path loaded (${questionsToInsert.length} MCQs)");
-    } on FlutterError catch (e) {
-      debugPrint("Asset Error: File $path nahi mili. Check path! ❌ - $e");
-    } catch (e) {
-      debugPrint("Decoding Error in $path: $e ❌");
+      
+      final newCount = await isar.questions.count();
+      debugPrint("✅ Database Ready! Total MCQs: $newCount. (User Progress Preserved 🛡️)");
+    } else {
+      debugPrint("⚡ Database is Up-to-date with $dbCount MCQs. Skipping JSON load.");
     }
   }
 
   // ==========================================
-  // 3. READ / FETCH OPERATIONS
+  // 2. READ / FETCH OPERATIONS
   // ==========================================
-  
   static Future<List<Question>> getQuestionsByModule(String module) async {
     return await isar.questions
         .filter()
@@ -90,7 +106,6 @@ class DatabaseHelper {
         .findAll();
   }
 
-  // NAYA: Sirf Bookmarked questions Vault ke liye nikalna
   static Future<List<Question>> getSavedQuestions() async {
     return await isar.questions
         .filter()
@@ -99,10 +114,8 @@ class DatabaseHelper {
   }
 
   // ==========================================
-  // 4. WRITE / UPDATE OPERATIONS (UI SE CONNECT HOGA)
+  // 3. WRITE / UPDATE OPERATIONS
   // ==========================================
-
-  // Bookmark On/Off karna
   static Future<void> toggleBookmark(int questionId) async {
     await isar.writeTxn(() async {
       final q = await isar.questions.get(questionId);
@@ -113,7 +126,6 @@ class DatabaseHelper {
     });
   }
 
-  // QuizScreen me test submit hone ke baad Score save karna
   static Future<void> saveQuestionAttempt(int questionId, bool isCorrect) async {
     await isar.writeTxn(() async {
       final q = await isar.questions.get(questionId);
@@ -131,25 +143,22 @@ class DatabaseHelper {
   }
 
   // ==========================================
-  // 5. ANALYTICS ENGINE (Magic for HomeScreen)
+  // 4. ANALYTICS ENGINE
   // ==========================================
   static Future<Map<String, dynamic>> getPerformanceAnalytics() async {
-    // Sirf un questions ko uthao jo user ne kam se kam ek baar try kiye hain
     final allAttempted = await isar.questions.filter().timesAttemptedGreaterThan(0).findAll();
     
-    int totalAttempted = 0;
-    int totalCorrect = 0;
-    int totalIncorrect = 0;
+    double totalAttempted = 0;
+    double totalCorrect = 0;
+    double totalIncorrect = 0;
     
-    // Module-wise calculation weak areas dhoondhne ke liye
-    Map<String, Map<String, int>> moduleStats = {};
+    Map<String, Map<String, double>> moduleStats = {};
 
     for (var q in allAttempted) {
       totalAttempted += q.timesAttempted;
       totalCorrect += q.timesCorrect;
       totalIncorrect += q.timesIncorrect;
 
-      // Module wise data store karo
       if (!moduleStats.containsKey(q.moduleName)) {
         moduleStats[q.moduleName] = {'attempted': 0, 'incorrect': 0};
       }
@@ -157,7 +166,6 @@ class DatabaseHelper {
       moduleStats[q.moduleName]!['incorrect'] = (moduleStats[q.moduleName]!['incorrect']! + q.timesIncorrect);
     }
 
-    // Weak Topics dhoondho (Jiski accuracy 60% se kam ho ya incorrect zyada hon)
     List<Map<String, dynamic>> weakTopics = [];
     moduleStats.forEach((module, stats) {
       if (stats['attempted']! > 0) {
@@ -172,14 +180,14 @@ class DatabaseHelper {
       }
     });
 
-    // Sabse zyada galat hone wale topics ko top par rakho
+    // Sabse jyada galat hone wale topics top par rakhein
     weakTopics.sort((a, b) => b['incorrectCount'].compareTo(a['incorrectCount']));
 
     return {
-      'totalAttempted': totalAttempted,
-      'totalCorrect': totalCorrect,
-      'totalIncorrect': totalIncorrect,
-      'weakTopics': weakTopics.take(3).toList(), // Sirf Top 3 weak areas return karega
+      'totalAttempted': totalAttempted.toInt(),
+      'totalCorrect': totalCorrect.toInt(),
+      'totalIncorrect': totalIncorrect.toInt(),
+      'weakTopics': weakTopics.take(3).toList(), // Top 3 weak topics
     };
   }
 }
